@@ -1,0 +1,23 @@
+{
+    "manifest_version": 3,
+    "name": "AI Website Chatbot",
+    "version": "1.0",
+    "description": "A chatbot assistant for any website using FastAPI backend + LLM.",
+    "permissions": ["activeTab", "storage", "scripting"],
+    "background": {
+      "service_worker": "background.js"
+    },
+    "content_scripts": [
+      {
+        "matches": ["<all_urls>"],
+        "js": ["content.js"],
+        "css": ["styles.css"]
+      }
+    ],
+    "action": {
+      "default_popup": "popup.html",
+      "default_title": "AI Chatbot"
+    },
+    "host_permissions": ["<all_urls>"]
+  }
+  

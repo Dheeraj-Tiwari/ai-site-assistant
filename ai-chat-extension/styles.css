@@ -1,0 +1,54 @@
+#ai-input-section {
+  display: flex;
+  border-top: 1px solid #ccc;
+}
+
+#ai-input {
+  flex: 1;
+  padding: 8px;
+  border: none;
+  outline: none;
+  color: black;
+}
+
+#ai-send {
+  background: #0078ff;
+  color: white;
+  border: none;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+.bot.typing {
+  color: #777;
+  font-style: italic;
+}
+
+.user {
+  background: #0078ff;
+  color: white;
+  align-self: flex-end;
+  padding: 6px 10px;
+  border-radius: 8px;
+  margin: 4px;
+  max-width: 80%;
+}
+
+.bot {
+  background: #e5e5ea;
+  color: black;
+  align-self: flex-start;
+  padding: 6px 10px;
+  border-radius: 8px;
+  margin: 4px;
+  max-width: 80%;
+}
+
+
+  
+
+
+  
+
+
+  

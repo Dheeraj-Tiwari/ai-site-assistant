@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Site Assistant</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f7f7f7;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+    h1 {
+      color: #333;
+    }
+    .container {
+      width: 100%;
+      max-width: 600px;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      padding: 20px;
+    }
+    input, textarea, button {
+      width: 100%;
+      margin-top: 10px;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    button {
+      background: #007bff;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    #chat-box {
+      margin-top: 20px;
+      height: 300px;
+      overflow-y: auto;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      padding: 10px;
+      background: #fafafa;
+    }
+    .message {
+      margin: 8px 0;
+      padding: 8px;
+      border-radius: 8px;
+    }
+    .user {
+      background: #e3f2fd;
+      text-align: right;
+    }
+    .bot {
+      background: #f1f8e9;
+      text-align: left;
+    }
+  </style>
+</head>
+<body>
+  <h1>🌐 AI Site Assistant</h1>
+  <div class="container">
+    <label>Enter Website URL to Build Knowledge Base:</label>
+    <input type="text" id="siteUrl" placeholder="e.g., https://www.vit.ac.in">
+    <button onclick="buildKB()">Build Knowledge Base</button>
+
+    <div id="buildStatus"></div>
+
+    <div id="chat-box"></div>
+
+    <textarea id="userQuery" rows="2" placeholder="Ask a question..."></textarea>
+    <button onclick="askQuery()">Ask</button>
+  </div>
+
+  <script>
+    const backendURL = "http://127.0.0.1:8000";
+
+    async function buildKB() {
+      const url = document.getElementById('siteUrl').value.trim();
+      if (!url) return alert("Enter a valid URL!");
+
+      document.getElementById('buildStatus').innerText = "⏳ Building knowledge base...";
+      try {
+        const res = await fetch(`${backendURL}/build`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          document.getElementById('buildStatus').innerText = `✅ Built with ${data.chunks} chunks.`;
+        } else {
+          document.getElementById('buildStatus').innerText = `❌ Error: ${data.detail}`;
+        }
+      } catch (err) {
+        document.getElementById('buildStatus').innerText = "⚠️ Server not reachable.";
+      }
+    }
+
+    async function askQuery() {
+      const query = document.getElementById('userQuery').value.trim();
+      if (!query) return;
+
+      appendMessage("You: " + query, "user");
+      document.getElementById('userQuery').value = "";
+
+      appendMessage("Assistant is thinking...", "bot");
+
+      try {
+        const res = await fetch(`${backendURL}/query`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ query })
+        });
+        const data = await res.json();
+        const lastMsg = document.querySelector(".bot:last-child");
+        if (res.ok) {
+          lastMsg.innerText = "Assistant: " + data.answer;
+        } else {
+          lastMsg.innerText = "Error: " + data.detail;
+        }
+      } catch (err) {
+        appendMessage("⚠️ Failed to connect to backend.", "bot");
+      }
+    }
+
+    function appendMessage(text, type) {
+      const box = document.getElementById('chat-box');
+      const msg = document.createElement('div');
+      msg.className = `message ${type}`;
+      msg.innerText = text;
+      box.appendChild(msg);
+      box.scrollTop = box.scrollHeight;
+    }
+  </script>
+</body>
+</html>
+
+
+
+
+<!-- <!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>AI Site Assistant — Demo</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="chat">
+    <div id="messages" class="messages"></div>
+    <div class="input-row">
+      <input id="q" placeholder="Ask something about the website..." />
+      <button id="send">Send</button>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = "https://YOUR_RENDER_URL_HERE"; // replace after deployment
+
+    async function sendQuery(q) {
+      const res = await fetch(API_BASE + "/query", {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({ query: q })
+      });
+      return res.json();
+    }
+
+    document.getElementById("send").addEventListener("click", async () => {
+      const inp = document.getElementById("q");
+      const q = inp.value.trim();
+      if (!q) return;
+      const msgs = document.getElementById("messages");
+      msgs.innerHTML += `<div class='msg user'>${escapeHtml(q)}</div>`;
+      inp.value = "";
+      msgs.innerHTML += `<div class='msg bot'>...thinking...</div>`;
+      msgs.scrollTop = msgs.scrollHeight;
+
+      try {
+        const data = await sendQuery(q);
+        // replace last bot placeholder
+        const botElems = document.querySelectorAll(".msg.bot");
+        const lastBot = botElems[botElems.length - 1];
+        lastBot.innerHTML = escapeHtml(data.answer || "No answer.");
+      } catch (e) {
+        const botElems = document.querySelectorAll(".msg.bot");
+        const lastBot = botElems[botElems.length - 1];
+        lastBot.innerHTML = "Error: " + e.message;
+      }
+    });
+
+    function escapeHtml(text) {
+      return text.replace(/[&<>"']/g, function(m) { return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#039;"})[m]; });
+    }
+  </script>
+</body>
+</html> -->
