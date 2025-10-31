@@ -5,6 +5,7 @@ backend/venv/
 # Ignore environment variable files
 *.env
 backend/.env
+backend/venv/Lib/site-packages/torch/lib/torch_cpu.dll
 
 # Ignore compiled Python files
 *.pyc
