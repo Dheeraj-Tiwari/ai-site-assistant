@@ -1,1 +1,44 @@
+# Ignore Python virtual environments
+venv/
+backend/venv/
+
+# Ignore environment variable files
+*.env
 backend/.env
+
+# Ignore compiled Python files
+*.pyc
+*.pyo
+__pycache__/
+
+# Ignore logs
+*.log
+*.txt
+
+# Ignore IDE/editor-specific files
+.vscode/
+.idea/
+*.sublime-workspace
+
+# Ignore OS-specific files
+.DS_Store
+Thumbs.db
+
+# Ignore large libraries or dependencies
+backend/Lib/
+backend/Lib/site-packages/
+
+# Ignore Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# Ignore archives and compressed files
+*.zip
+*.tar.gz
+*.rar
+*.7z
+
+# Ignore large files or binaries
+*.dll
+*.exe
+*.so
+*.dylib
