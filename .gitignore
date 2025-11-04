@@ -28,6 +28,8 @@ Thumbs.db
 # Ignore large libraries or dependencies
 backend/Lib/
 backend/Lib/site-packages/
+backend/venv/Lib/site-packages/
+
 
 # Ignore Jupyter Notebook checkpoints
 .ipynb_checkpoints/
